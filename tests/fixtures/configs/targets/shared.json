@@ -1,0 +1,6 @@
+{
+  "variables": {
+    "git_url": "https://bitbucket.org/cognira/mock-etl-repo",
+    "git_provider": "bitbucketCloud"
+  }
+}

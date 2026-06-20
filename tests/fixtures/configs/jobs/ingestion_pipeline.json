@@ -1,0 +1,93 @@
+{
+  "name": "${job_name}",
+  "git_source": {
+    "git_url": "${git_url}",
+    "git_provider": "${git_provider}",
+    "git_branch": "${git_branch}"
+  },
+  "job_clusters": [
+    {
+      "job_cluster_key": "main_cluster",
+      "new_cluster": {
+        "spark_version": "${spark_version}",
+        "node_type_id": "${node_type}",
+        "autoscale": {
+          "min_workers": "${min_workers}",
+          "max_workers": "${max_workers}"
+        },
+        "azure_attributes": {
+          "availability": "SPOT_AZURE"
+        }
+      }
+    }
+  ],
+  "parameters": [
+    {"name": "tenant", "default": "${tenant}"},
+    {"name": "secret_scope", "default": "${secret_scope}"},
+    {"name": "timestamp", "default": "{{job.start_time.iso_datetime}}"}
+  ],
+  "tasks": [
+    {
+      "task_key": "ingestion",
+      "run_if": "ALL_SUCCESS",
+      "job_cluster_key": "main_cluster",
+      "for_each_task": {
+        "inputs": "${incremental_tables}",
+        "concurrency": 2,
+        "task": {
+          "task_key": "ingestion_iteration",
+          "notebook_task": {
+            "notebook_path": "${repo_base_path}/1-Ingestion/AUTOLOADER",
+            "base_parameters": {
+              "table_name": "{{input}}",
+              "catalog": "${catalog}",
+              "storage_account": "${storage_account}"
+            },
+            "source": "GIT"
+          },
+          "job_cluster_key": "main_cluster"
+        }
+      }
+    },
+    {
+      "task_key": "validation",
+      "depends_on": [{"task_key": "ingestion"}],
+      "run_if": "ALL_SUCCESS",
+      "job_cluster_key": "main_cluster",
+      "spark_jar_task": {
+        "jar_uri": "",
+        "main_class_name": "${jar_main_class}",
+        "run_as_repl": true
+      },
+      "libraries": [
+        {"jar": "${jar_path}"}
+      ]
+    },
+    {
+      "task_key": "gold_metrics",
+      "depends_on": [{"task_key": "validation"}],
+      "run_if": "ALL_SUCCESS",
+      "job_cluster_key": "main_cluster",
+      "python_wheel_task": {
+        "package_name": "${wheel_package_name}",
+        "entry_point": "${wheel_entry_point}",
+        "named_parameters": {
+          "silver_db": "${catalog}.${silver_schema}",
+          "gold_db": "${catalog}.${gold_schema}"
+        }
+      },
+      "libraries": [
+        {"whl": "${wheel_path}"},
+        {"pypi": {"package": "pyyaml"}},
+        {"pypi": {"package": "kubernetes==33.1.0"}}
+      ]
+    }
+  ],
+  "tags": {"project": "etl-pipeline"},
+  "queue": {"enabled": true},
+  "max_concurrent_runs": 1,
+  "timeout_seconds": 0,
+  "access_control_list": [
+    {"group_name": "users", "permission_level": "CAN_VIEW"}
+  ]
+}

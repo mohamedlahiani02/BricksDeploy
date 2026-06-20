@@ -1,0 +1,12 @@
+{
+  "job_key": "ingestion_pipeline",
+  "job_name": "ingestion_pipeline",
+  "repo_base_path": "/Repos/etl-pipeline",
+  "jar_main_class": "com.cognira.dq.SilverPipelineJob",
+  "wheel_package_name": "promo_metrics",
+  "wheel_entry_point": "run_gold_metrics",
+  "silver_schema": "silver",
+  "gold_schema": "gold",
+  "tenant": "dev-tenant",
+  "incremental_tables": "[\"cdf_inbound_sales_transaction\"]"
+}

@@ -1,0 +1,17 @@
+{
+  "workspace_host": "https://adb-qa-xxxx.azuredatabricks.net",
+  "variables": {
+    "catalog": "qa_data_source",
+    "storage_account": "dlqacognira",
+    "warehouse_id": "XXXXXXXXXXXXXXXX",
+    "volumes_path": "/Volumes/qa_data_source/default",
+    "spark_version": "16.4.x-scala2.12",
+    "node_type": "Standard_E8ads_v5",
+    "min_workers": 2,
+    "max_workers": 8,
+    "git_url": "https://bitbucket.org/cognira/etl-pipeline",
+    "git_provider": "bitbucketCloud",
+    "git_branch": "main",
+    "secret_scope": "qa-scope"
+  }
+}

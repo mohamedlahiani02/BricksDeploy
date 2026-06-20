@@ -1,0 +1,9 @@
+{
+  "job_key": "wheel_test",
+  "job_name": "wheel_test_deployer_engine",
+  "wheel_package_name": "promo_metrics",
+  "wheel_entry_point": "run_gold_metrics",
+  "silver_schema": "silver",
+  "gold_schema": "gold",
+  "jar_path": "/Volumes/de_internship_data_source/default/jars/jar-validation-check-assembly-1.0.2.jar"
+}
